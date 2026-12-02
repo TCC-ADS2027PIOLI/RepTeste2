@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Área administrativa do catálogo ART7">
+  <title>Administração | ART7</title>
+  <link rel="stylesheet" href="CSS/admin.css">
+</head>
+<body>
+  <main class="admin-shell">
+    <section id="telaLogin" class="login-card">
+      <a class="voltar" href="index.html">← Voltar ao ART7</a>
+      <div class="marca">ART<span>7</span></div>
+      <p class="eyebrow">PAINEL ADMINISTRATIVO</p>
+      <h1>Acesso restrito</h1>
+      <p class="muted">Entre com a senha administrativa configurada no Worker.</p>
+      <form id="formLogin">
+        <label for="senhaAdmin">Senha administrativa</label>
+        <input id="senhaAdmin" type="password" autocomplete="current-password" required placeholder="Digite sua senha">
+        <p id="erroLogin" class="erro" role="alert"></p>
+        <button class="btn primario" id="btnEntrar" type="submit">Entrar no painel</button>
+      </form>
+    </section>
+
+    <section id="painel" class="painel" hidden>
+      <header class="topbar">
+        <div><a class="marca" href="index.html">ART<span>7</span></a><small>ADMINISTRAÇÃO</small></div>
+        <div class="top-actions"><a href="index.html">Ver catálogo</a><button id="btnSair" class="btn discreto">Sair</button></div>
+      </header>
+      <nav class="admin-nav" aria-label="Seções administrativas">
+        <button class="ativo" data-secao="dashboard">Visão geral</button>
+        <button data-secao="catalogo">Catálogo</button>
+        <button data-secao="avaliacoes">Avaliações</button>
+        <button data-secao="usuarios">Usuários</button>
+      </nav>
+      <div id="aviso" class="aviso" hidden></div>
+
+      <section id="secao-dashboard" class="secao-admin">
+        <div class="intro"><div><p class="eyebrow">DADOS DO D1</p><h1>Visão geral do ART7</h1><p class="muted">Indicadores atualizados automaticamente com o histórico e as avaliações dos usuários.</p></div><button id="btnAtualizarDashboard" class="btn secundario">↻ Atualizar dados</button></div>
+        <div class="metricas-grid">
+          <article><span>Conteúdos ativos</span><strong id="statConteudos">—</strong></article>
+          <article><span>Usuários cadastrados</span><strong id="statUsuarios">—</strong></article>
+          <article><span>Registros assistidos</span><strong id="statAssistidos">—</strong></article>
+          <article><span>Avaliações</span><strong id="statAvaliacoes">—</strong></article>
+          <article><span>Média geral</span><strong id="statMedia">—</strong></article>
+          <article><span>Comentários</span><strong id="statComentarios">—</strong></article>
+        </div>
+        <div class="rankings-admin">
+          <section class="painel-bloco"><h2>Mais assistidos</h2><p class="muted">Ordenado por usuários únicos e depois pelo total de registros.</p><div id="rankingAssistidos" class="ranking-admin-list">Carregando...</div></section>
+          <section class="painel-bloco"><h2>Melhores avaliações</h2><p class="muted">Ordenado pela média e pela quantidade de votos.</p><div id="rankingAvaliados" class="ranking-admin-list">Carregando...</div></section>
+        </div>
+      </section>
+
+      <section id="secao-catalogo" class="secao-admin" hidden>
+        <div class="intro"><div><p class="eyebrow">GERENCIAMENTO</p><h1>Catálogo de conteúdos</h1><p class="muted">Cadastre, edite, inative ou exclua conteúdos e gerencie links por temporada e idioma.</p></div><button id="btnNovo" class="btn primario">＋ Novo conteúdo</button></div>
+        <div class="resumo"><div><span>Conteúdos cadastrados</span><strong id="totalConteudos">—</strong></div><div><span>Ativos</span><strong id="totalAtivos">—</strong></div><div><span>Inativos</span><strong id="totalInativos">—</strong></div></div>
+        <section class="bloco-lista"><div class="lista-topo"><h2>Todos os conteúdos</h2><input id="buscaAdmin" type="search" placeholder="Buscar título..."></div><div class="tabela-wrap"><table><thead><tr><th>Conteúdo</th><th>Tipo</th><th>Status</th><th>Ações</th></tr></thead><tbody id="listaConteudos"><tr><td colspan="4">Carregando...</td></tr></tbody></table></div></section>
+      </section>
+
+      <section id="secao-avaliacoes" class="secao-admin" hidden>
+        <div class="intro"><div><p class="eyebrow">PARTICIPAÇÃO</p><h1>Avaliações dos usuários</h1><p class="muted">Consulte as notas, os autores e os conteúdos avaliados.</p></div><button id="btnAtualizarAvaliacoes" class="btn secundario">↻ Atualizar</button></div>
+        <div class="filtros-admin"><input id="buscaAvaliacao" type="search" placeholder="Buscar usuário, e-mail ou conteúdo"><select id="filtroNota"><option value="">Todas as notas</option><option value="5">5 estrelas</option><option value="4">4 estrelas</option><option value="3">3 estrelas</option><option value="2">2 estrelas</option><option value="1">1 estrela</option></select></div>
+        <section class="bloco-lista"><div class="tabela-wrap"><table><thead><tr><th>Usuário</th><th>Conteúdo</th><th>Nota</th><th>Data</th></tr></thead><tbody id="listaAvaliacoes"><tr><td colspan="4">Carregando...</td></tr></tbody></table></div></section>
+      </section>
+
+      <section id="secao-usuarios" class="secao-admin" hidden>
+        <div class="intro"><div><p class="eyebrow">CONTAS</p><h1>Usuários cadastrados</h1><p class="muted">Veja os dados da conta, preferências, histórico, avaliações e comentários. Senhas nunca são exibidas.</p></div><button id="btnAtualizarUsuarios" class="btn secundario">↻ Atualizar</button></div>
+        <div class="filtros-admin"><input id="buscaUsuario" type="search" placeholder="Buscar por nome, usuário ou e-mail"><select id="filtroStatusUsuario"><option value="">Todos os status</option><option value="1">Ativos</option><option value="0">Bloqueados</option></select></div>
+        <section class="bloco-lista"><div class="tabela-wrap"><table><thead><tr><th>Usuário</th><th>E-mail</th><th>Cadastro</th><th>Status</th><th>Ações</th></tr></thead><tbody id="listaUsuarios"><tr><td colspan="5">Carregando...</td></tr></tbody></table></div></section>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="modalConteudo" class="modal-conteudo">
+    <form id="formConteudo" method="dialog">
+      <div class="modal-topo"><div><p class="eyebrow">CATÁLOGO ART7</p><h2 id="tituloModal">Novo conteúdo</h2></div><button type="button" class="fechar" id="btnFechar">×</button></div>
+      <input type="hidden" id="conteudoId">
+      <div class="form-grid">
+        <label class="campo largo">Título<input id="titulo" required maxlength="200"></label>
+        <label class="campo">Tipo<select id="tipo"><option>Série</option><option>Filme</option><option>Anime</option><option>Desenho</option><option>Documentário</option></select></label>
+        <label class="campo">Classificação<input id="classificacao" placeholder="Ex.: 12, 14, Livre"></label>
+        <label class="campo">Temporadas<input id="temporadas" placeholder="Ex.: 3-Temporadas"></label>
+        <label class="campo">Imagem (URL)<input id="imagem" type="url" placeholder="https://..."></label>
+        <label class="campo largo">Descrição<textarea id="descricao" rows="3"></textarea></label>
+        <label class="campo largo">Gêneros (separados por vírgula)<input id="generos" placeholder="Ação, Drama, Fantasia"></label>
+        <label class="campo largo">Link principal legado (opcional)<input id="link" type="url" placeholder="https://..."></label>
+        <label class="check"><input id="destaque" type="checkbox"> Marcar como destaque</label>
+      </div>
+      <section class="opcoes-editor"><div class="opcoes-topo"><div><h3>Temporadas e idiomas</h3><p class="muted">Adicione um link dublado, legendado ou os dois para cada opção.</p></div><button type="button" id="btnAdicionarOpcao" class="btn secundario">＋ Adicionar opção</button></div><div id="listaOpcoes"></div></section>
+      <div class="modal-acoes"><button type="button" id="btnCancelar" class="btn discreto">Cancelar</button><button type="submit" id="btnSalvar" class="btn primario">Salvar conteúdo</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="modalUsuario" class="modal-conteudo modal-usuario"><div class="modal-conteudo-inner"><div class="modal-topo"><div><p class="eyebrow">PERFIL DO USUÁRIO</p><h2 id="tituloUsuario">Detalhes da conta</h2></div><button type="button" class="fechar" id="btnFecharUsuario">×</button></div><div id="detalheUsuario">Carregando...</div></div></dialog>
+  <script src="SCRIPT/admin.js"></script>
+</body>
+</html>
