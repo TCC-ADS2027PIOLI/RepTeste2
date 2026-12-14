@@ -1361,11 +1361,18 @@ function mostrarFavoritos() {
     mostrarSeries(listaFavoritos);
 }
 
-document.querySelector(".filtros button")?.classList.add("active");
-document.querySelector(".categorias-container button")?.classList.add("active");
-document.querySelector(".tipos-container button")?.setAttribute("aria-pressed", "true");
-document.querySelector(".categorias-container button")?.setAttribute("aria-pressed", "true");
-document.querySelector('.idiomas-container [data-idioma="Todos"]')?.setAttribute("aria-pressed", "true");
+// Sincroniza o estado inicial dos filtros com as seleções padrão.
+// Com arrays vazios, "Todos" deve ser o único botão ativo em Tipo e Categorias.
+atualizarBotoesFiltro(document.querySelector(".tipos-container"), tiposSelecionados);
+atualizarBotoesFiltro(document.querySelector(".categorias-container"), categoriasSelecionadas);
+
+// O idioma também inicia em "Todos".
+document.querySelectorAll('.idiomas-container [data-idioma]').forEach(botao => {
+    const ativo = botao.dataset.idioma === idiomaSelecionado;
+    botao.classList.toggle("active", ativo);
+    botao.setAttribute("aria-pressed", String(ativo));
+});
+
 atualizarControleMultiplaSelecao("tipo");
 atualizarControleMultiplaSelecao("categoria");
 
