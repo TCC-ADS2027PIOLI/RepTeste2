@@ -462,7 +462,7 @@ function mostrarFavoritosModal() {
 
             <button
                 class="btn btn-danger btn-sm mt-1"
-                onclick="toggleFavorito('${serie.titulo}')">
+                onclick="toggleFavorito('${escaparParametroInline(serie.titulo)}')">
 
                 ❌ Remover
 
@@ -719,6 +719,20 @@ function minhaNota(titulo) {
     `;
 }
 
+function escaparParametroInline(valor) {
+    return String(valor ?? "")
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'")
+        .replace(/\r/g, "\\r")
+        .replace(/\n/g, "\\n")
+        .replace(/\u2028/g, "\\u2028")
+        .replace(/\u2029/g, "\\u2029")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+}
+
 function mostrarSeries(lista) {
 
     if (!ListaSeries) return;
@@ -741,7 +755,7 @@ function mostrarSeries(lista) {
 
     lista.forEach(serie => {
 
-        const tituloSeguro = serie.titulo.trim();
+        const tituloSeguro = escaparParametroInline(serie.titulo.trim());
 
         html += `
         <div class="col-lg-3 col-md-4 col-sm-6">
@@ -1332,7 +1346,7 @@ function mostrarContinuarAssistindo() {
 
                 <button
                     class="btn btn-success btn-sm mt-2"
-                    onclick="verDetalhes('${serie.titulo}')">
+                    onclick="verDetalhes('${escaparParametroInline(serie.titulo)}')">
 
                     ▶ Ver
 
@@ -1430,7 +1444,7 @@ function mostrarRecomendacoesHome() {
     const recomendados = gerarRecomendacoes();
     if (!recomendados.length) { secao.style.display = "none"; return; }
     secao.style.display = "block";
-    lista.innerHTML = recomendados.map(serie => `<div class="card-recomendacao"><img src="${serie.imagem}" alt="${serie.titulo}"><div class="info"><h5>${serie.titulo}</h5><small>⭐ ${calcularNota(serie)} · ${serie.categoria.join(", ")}</small><button class="btn btn-primary btn-sm" onclick="verDetalhes('${serie.titulo}')">Ver detalhes</button></div></div>`).join("");
+    lista.innerHTML = recomendados.map(serie => `<div class="card-recomendacao"><img src="${serie.imagem}" alt="${serie.titulo}"><div class="info"><h5>${serie.titulo}</h5><small>⭐ ${calcularNota(serie)} · ${serie.categoria.join(", ")}</small><button class="btn btn-primary btn-sm" onclick="verDetalhes('${escaparParametroInline(serie.titulo)}')">Ver detalhes</button></div></div>`).join("");
 }
 
 function mostrarPerfil() {
@@ -1673,43 +1687,52 @@ function obterTituloUsuario(nivel) {
     return "🎬 Iniciante";
 }
 
+
 // ================= LINKS EXTERNOS — ART7 =================
-// Abre diretamente no Google Chrome os links cujo domínio contenha "netcine".
-function ehLinkNetcine(endereco) {
-    try {
-        const url = new URL(endereco, window.location.href);
-        return ["http:", "https:"].includes(url.protocol) &&
-            url.hostname.toLowerCase().includes("netcine");
-    } catch {
-        return false;
-    }
-}
-
-function abrirNetcineNoChrome(endereco) {
-    const url = new URL(endereco, window.location.href);
-
-    // Esquema específico do Chrome: evita a seleção genérica de aplicativos.
-    const destinoChrome = `googlechrome://navigate?url=${encodeURIComponent(url.href)}`;
-    window.location.href = destinoChrome;
-}
 
 document.addEventListener("click", function (evento) {
     const elemento = evento.target instanceof Element
         ? evento.target
         : evento.target?.parentElement;
+
     const link = elemento?.closest("a[href]");
+
     if (!link) return;
 
-    const href = link.getAttribute("href");
-    if (!href || !ehLinkNetcine(href)) return;
+    let destino;
+
+    try {
+        destino = new URL(link.href, window.location.href);
+    } catch {
+        return;
+    }
+
+    // Somente o Netcine será direcionado ao navegador externo.
+    const dominioNetcine =
+        destino.hostname === "netcineyt.lat" ||
+        destino.hostname.endsWith(".netcineyt.lat");
+
+    if (!dominioNetcine) return;
+
+    if (!["http:", "https:"].includes(destino.protocol)) return;
 
     evento.preventDefault();
     evento.stopPropagation();
-    evento.stopImmediatePropagation();
 
-    try {
-        abrirNetcineNoChrome(link.href);
-    } catch (erro) {
-        console.error("Não foi possível abrir o Netcine no Chrome:", erro);
-    }
+    const protocolo = destino.protocol.slice(0, -1);
+    const endereco = destino.host +
+        destino.pathname +
+        destino.search +
+        destino.hash;
+
+    const intent =
+        `intent://${endereco}` +
+        `#Intent;scheme=${protocolo};` +
+        `action=android.intent.action.VIEW;` +
+        `category=android.intent.category.BROWSABLE;` +
+        `package=com.android.chrome;end`;
+
+    window.location.href = intent;
+
 }, true);
+
