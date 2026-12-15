@@ -990,16 +990,16 @@ function montarOpcoesReproducao(serie) {
             <div class="opcao-temporada">
                 <strong>${opcao.nome}</strong>
                 <div class="opcao-links">
-                    ${opcao.link_dublado ? `<a class="btn btn-success btn-sm" href="${opcao.link_dublado}" target="_blank" rel="noopener noreferrer">Dublado</a>` : ""}
-                    ${opcao.link_legendado ? `<a class="btn btn-outline-light btn-sm" href="${opcao.link_legendado}" target="_blank" rel="noopener noreferrer">Legendado</a>` : ""}
-                    ${!opcao.link_dublado && !opcao.link_legendado ? `<span class="text-secondary">Links indisponíveis</span>` : ""}
+${opcao.link_dublado ? `<a data-art7-reproducao="true" class="btn btn-success btn-sm" href="${opcao.link_dublado}" target="_blank" rel="noopener noreferrer">Dublado</a>` : ""}
+${opcao.link_legendado ? `<a data-art7-reproducao="true" class="btn btn-outline-light btn-sm" href="${opcao.link_legendado}" target="_blank" rel="noopener noreferrer">Legendado</a>` : ""}
+${!opcao.link_dublado && !opcao.link_legendado ? `<span class="text-secondary">Links indisponíveis</span>` : ""}
                 </div>
             </div>`).join("");
     }
 
     return serie.link && serie.link !== "Não disponivel"
-        ? `<div class="opcao-temporada"><strong>${serie.tipo === "Filme" ? "Filme" : "Assistir"}</strong><div class="opcao-links"><a href="${serie.link}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm">▶ Assistir</a></div></div>`
-        : `<p class="text-secondary">Os links ainda não estão disponíveis.</p>`;
+    ? `<div class="opcao-temporada"><strong>${serie.tipo === "Filme" ? "Filme" : "Assistir"}</strong><div class="opcao-links"><a data-art7-reproducao="true" href="${serie.link}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm">▶ Assistir</a></div></div>`
+    : `<p class="text-secondary">Os links ainda não estão disponíveis.</p>`;
 }
 
 async function assistirAgora(titulo) {
@@ -1688,6 +1688,7 @@ function obterTituloUsuario(nivel) {
 }
 
 
+
 // ================= LINKS EXTERNOS — ART7 =================
 
 document.addEventListener("click", function (evento) {
@@ -1695,7 +1696,10 @@ document.addEventListener("click", function (evento) {
         ? evento.target
         : evento.target?.parentElement;
 
-    const link = elemento?.closest("a[href]");
+    // Intercepta somente os botões identificados como reprodução.
+    const link = elemento?.closest(
+        'a[data-art7-reproducao="true"][href]'
+    );
 
     if (!link) return;
 
@@ -1707,7 +1711,7 @@ document.addEventListener("click", function (evento) {
         return;
     }
 
-    // Somente o Netcine será direcionado ao navegador externo.
+    // Somente links do Netcine serão direcionados ao Chrome.
     const dominioNetcine =
         destino.hostname === "netcineyt.lat" ||
         destino.hostname.endsWith(".netcineyt.lat");
@@ -1720,6 +1724,7 @@ document.addEventListener("click", function (evento) {
     evento.stopPropagation();
 
     const protocolo = destino.protocol.slice(0, -1);
+
     const endereco = destino.host +
         destino.pathname +
         destino.search +
@@ -1735,4 +1740,3 @@ document.addEventListener("click", function (evento) {
     window.location.href = intent;
 
 }, true);
-
